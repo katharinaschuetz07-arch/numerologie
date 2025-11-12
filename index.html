@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Numerologie-Rechner</title>
+<style>
+  body { font-family: "Georgia", serif; background: #fef9f0; color: #5b3b1d; text-align: center; padding: 30px; }
+  h1 { color: #7a4f28; }
+  p.input-hinweis { color: #5b3b1d; font-weight: normal; }
+  input { font-size: 1.2em; padding: 10px; border-radius: 10px; border: 1px solid #bbb; margin-top: 10px; text-transform: uppercase; width: 80%; max-width: 400px; }
+  button { font-size: 1em; padding: 10px 20px; border-radius: 10px; border: none; background-color: #7a4f28; color: #fff; cursor: pointer; margin-top: 10px; }
+  button:hover { background-color: #9c6b40; }
+  .result { margin-top: 30px; background: #fff7f0; padding: 20px; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: inline-block; text-align: left; max-width: 700px; color: #5b3b1d; }
+  table { border-collapse: collapse; margin: 0 auto; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; }
+  th { background-color: #f4e2d0; color: #5b3b1d; }
+  .bedeutung-title { font-weight: bold; margin-top: 15px; color: #7a4f28; }
+  .spirit { font-style: italic; color: #7a4f28; margin-top: 15px; }
+</style>
+</head>
+<body>
+
+<h1>🔮 Numerologie-Rechner</h1>
+<p class="input-hinweis">Gib ein Wort oder Zahlen ein (maximal 26 Zeichen):</p>
+
+<input type="text" id="eingabe" maxlength="26" placeholder="z.B. Andreas oder 17.09.2002">
+<br>
+<button onclick="berechne()">Berechnen</button>
+
+<div id="ausgabe" class="result"></div>
+
+<script>
+const bedeutungen = {
+  1:"Die 1 steht für den Ursprung, den Impuls, die Schöpfungskraft und den Willen, Neues zu beginnen. Sie verkörpert Individualität, Selbstvertrauen, Entschlossenheit und die Fähigkeit, Ideen in die Welt zu bringen.",
+  2:"Die 2 symbolisiert Harmonie, Partnerschaft, Kooperation und Balance. Sie lehrt Sensibilität, Diplomatie, Mitgefühl und das harmonische Zusammenwirken mit anderen Menschen.",
+  3:"Die 3 steht für Kreativität, Freude, Ausdruck, Kommunikation und Lebensfreude. Sie bringt Optimismus, Inspiration, geselliges Miteinander und die Fähigkeit, Gedanken künstlerisch zu manifestieren.",
+  4:"Die 4 repräsentiert Stabilität, Ordnung, Struktur und Disziplin. Sie zeigt Durchhaltevermögen, Verantwortung und die Fähigkeit, solide Grundlagen zu schaffen.",
+  5:"Die 5 ist die Zahl der Freiheit, des Wandels, der Abenteuerlust und Anpassungsfähigkeit. Sie steht für Entdeckungsdrang, Neugier und die Bereitschaft, neue Wege zu gehen.",
+  6:"Die 6 symbolisiert Liebe, Familie, Verantwortung und Fürsorge. Sie vermittelt Harmonie, Schutz, Mitgefühl, Loyalität und die Fähigkeit, andere zu unterstützen.",
+  7:"Die 7 steht für Intuition, Weisheit, innere Erkenntnis und Spiritualität. Sie ermutigt zur Reflexion, zum Forschen und zur Suche nach Wahrheit und tieferem Verständnis.",
+  8:"Die 8 ist die Zahl der Manifestation, Macht, Erfolg und materieller Vollendung. Sie zeigt Durchsetzungskraft, Zielstrebigkeit, Organisationstalent und Gerechtigkeitssinn.",
+  9:"Die 9 symbolisiert Vollendung, Mitgefühl, Humanität und universelle Liebe. Sie steht für spirituelles Wachstum, Hilfsbereitschaft und die Fähigkeit, Altes loszulassen.",
+  11:"Die Meisterzahl 11 verkörpert Inspiration, Intuition, Spiritualität und das Bewusstsein für höhere Ebenen. Sie ist ein kraftvoller Kanal für geistige Erkenntnis und Visionen.",
+  22:"Die Meisterzahl 22 ist die Zahl der großen Visionen, Umsetzung und Manifestation bleibender Werke. Sie verbindet praktische Fähigkeiten mit spiritueller Führung.",
+  33:"Die Meisterzahl 33 steht für bedingungslose Liebe, Heilung, Dienst am Ganzen und die Entwicklung von Weisheit und Mitgefühl auf höchstem Niveau."
+};
+
+function wertDeutsch(b){
+  b=b.toUpperCase();
+  if(b==="Ä")b="A"; if(b==="Ö")b="O"; if(b==="Ü")b="U";
+  const code=b.charCodeAt(0);
+  if(code>=65 && code<=90)return code-64;
+  if(!isNaN(parseInt(b)))return parseInt(b);
+  return 0;
+}
+
+function wertPytha(b){
+  b=b.toUpperCase();
+  if(b==="Ä")b="A"; if(b==="Ö")b="O"; if(b==="Ü")b="U";
+  const code=b.charCodeAt(0);
+  if(code>=65 && code<=90)return ((code-65)%9)+1;
+  if(!isNaN(parseInt(b)))return parseInt(b);
+  return 0;
+}
+
+function quersumme(z){
+  if([11,22,33].includes(z))return z;
+  let sum=z;
+  while(sum>9){
+    sum=sum.toString().split('').reduce((a,b)=>a+Number(b),0);
+    if([11,22,33].includes(sum))return sum;
+  }
+  return sum;
+}
+
+function berechne(){
+  const input=document.getElementById("eingabe").value.trim();
+  if(!input)return;
+
+  const zeichen=Array.from(input).filter(b=>/[A-ZÄÖÜ0-9]/i.test(b));
+  const wDeutsch=zeichen.map(wertDeutsch);
+  const wPytha=zeichen.map(wertPytha);
+
+  const gesD=wDeutsch.reduce((a,b)=>a+b,0);
+  const gesP=wPytha.reduce((a,b)=>a+b,0);
+
+  const qsP=quersumme(gesP);
+
+  let t=`<table><tr><th>Zeichen</th><th>Deutsch</th><th>Pythagoreisch</th></tr>`;
+  zeichen.forEach((b,i)=>{t+=`<tr><td>${b.toUpperCase()}</td><td>${wDeutsch[i]}</td><td>${wPytha[i]}</td></tr>`});
+  t+="</table>";
+
+  const bP=bedeutungen[qsP]?`<p class="bedeutung-title">Quersumme ${qsP} – Bedeutung:</p><p>${bedeutungen[qsP]}</p>`:"";
+
+  const output=`<h2>${input.toUpperCase()}</h2>${t}
+  <p><strong>Gesamt Deutsch:</strong> ${gesD}</p>
+  <p><strong>Gesamt Pythagoreisch:</strong> ${gesP}</p>
+  ${bP}
+  <p class="spirit">Erkenne den Code, erkenne dich selbst. Zahlen sind Form, du bist Bewusstsein.</p>`;
+
+  document.getElementById("ausgabe").innerHTML=output;
+}
+</script>
+
+</body>
+</html>
